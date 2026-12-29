@@ -644,6 +644,9 @@ export default function Book({ data, intro }: { data: BookData; intro: string })
           <div>
             opening your scratchbook…
             <p>{intro}</p>
+            <noscript>
+              <Link href="/problems">read the problems as plain pages</Link>
+            </noscript>
           </div>
         </div>
       )}
@@ -689,7 +692,6 @@ export default function Book({ data, intro }: { data: BookData; intro: string })
       {size && <CaptureHost store={store} pages={pages} ctx={ctx} W={W} H={H} />}
 
       <nav className="toplinks" aria-label="my links">
-        <Link href="/problems">problems</Link>
         {data.links.map((l) => (
           <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
             {l.label} ↗

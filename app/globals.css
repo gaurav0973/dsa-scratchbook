@@ -3482,14 +3482,6 @@ code {
 .booting > div {
   text-align: center;
 }
-@media (max-width: 480px) {
-  .toplinks {
-    font-size: 11px;
-  }
-  .toplinks a {
-    padding: 4px 6px;
-  }
-}
 
 /* ---------- readable pages: /problems ---------- */
 .rd {
