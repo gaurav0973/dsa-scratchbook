@@ -14,6 +14,7 @@ import { rustle } from "@/lib/sound";
 import { FlipEngine } from "./flip/FlipEngine";
 import { TextureStore } from "./flip/textureStore";
 import Sparkles from "./flip/Sparkles";
+import Desk from "./Desk";
 
 const MAX_ANIMATED = 6;
 
@@ -616,10 +617,11 @@ export default function Book({ data, intro }: { data: BookData; intro: string })
   const W = size?.W ?? 420;
   const H = size?.H ?? 580;
   const open = shown > 0 && shown < leaves;
+  // in % of the open book (2 pages), so a resize or the first layout does not slide it
   let shift = 0;
-  if (shown === 0) shift = -W / 2;
-  else if (shown === leaves) shift = W / 2;
-  else if (size?.narrow) shift = side === "left" ? W / 2 : -W / 2;
+  if (shown === 0) shift = -25;
+  else if (shown === leaves) shift = 25;
+  else if (size?.narrow) shift = side === "left" ? 25 : -25;
   const stack = (n: number) => Math.min(14, Math.ceil(n * 0.7));
 
   const bm = useBookmarks(pages);
@@ -638,6 +640,7 @@ export default function Book({ data, intro }: { data: BookData; intro: string })
 
   return (
     <div className="scene" ref={sceneRef} data-bg>
+      <Desk />
       <Sparkles />
       {!size && (
         <div className="booting">
@@ -659,23 +662,23 @@ export default function Book({ data, intro }: { data: BookData; intro: string })
         onPointerUp={onPointerUp}
         onPointerLeave={onPointerLeave}
       >
-        <div className="mover" ref={moverRef} style={{ transform: `translateX(${shift}px)` }}>
+        <div className="mover" ref={moverRef} style={{ transform: `translateX(${shift}%)` }}>
           <div className={`book ${open ? "is-open" : ""}`}>
-            {open && (
+            {open && leftIdx !== null && (
               <div className="edges edges-left" style={{ "--t": `${stack(shown)}px` } as CSSProperties}>
                 <i />
                 <i />
                 <i />
               </div>
             )}
-            {open && (
+            {open && rightIdx !== null && (
               <div className="edges edges-right" style={{ "--t": `${stack(leaves - shown)}px` } as CSSProperties}>
                 <i />
                 <i />
                 <i />
               </div>
             )}
-            {open && !size?.narrow && <WeekTabs ctx={ctx} current={shown} />}
+            {open && leftIdx !== null && rightIdx !== null && !size?.narrow && <WeekTabs ctx={ctx} current={shown} />}
             <div className="slot slot-left">
               {leftIdx !== null && <Face key={leftIdx} idx={leftIdx} pg={pages[leftIdx]} ctx={ctx} live={!flight} onClick={(e) => onFaceClick(e, true)} />}
             </div>

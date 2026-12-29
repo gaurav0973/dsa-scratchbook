@@ -36,9 +36,10 @@ export function ChallengePage({ pg, ctx, n }: { pg: Extract<PageDesc, { kind: "c
                 data-noflip
                 className={`c45-day is-${dayState(c, d, list.length, ctx.today) || "soon"}`}
                 onClick={() => ctx.goTo(ctx.data.dayPages[d - 1])}
+                style={{ "--w": ctx.data.weeks[Math.floor((d - 1) / DAYS_IN_WEEK)]?.color } as CSSProperties}
                 aria-label={`day ${d}: ${list.length} of ${c.perDay} solved`}
               >
-                <span className="mono">{d}</span>
+                <span className="serif c45-n">{d}</span>
                 <span className="c45-dots">
                   {Array.from({ length: c.perDay }, (_, i) => (
                     <i key={i} className={list[i] ? (isOnTime(c, list[i]) ? "ok" : "late") : ""} />
@@ -58,6 +59,7 @@ export function ChallengePage({ pg, ctx, n }: { pg: Extract<PageDesc, { kind: "c
   const points = solved.reduce((s, p) => s + pointsOf(c, p), 0);
   const shown = openDay(c, ctx.today);
   const list = ofDay(shown);
+  const nextDate = c.dates.find((x) => x.date >= ctx.today);
   return (
     <div className="pg paper lined c45">
       <div className="st-head">
@@ -97,12 +99,12 @@ export function ChallengePage({ pg, ctx, n }: { pg: Extract<PageDesc, { kind: "c
         {list.length === 0 && <li className="hand dim rb-empty">four fresh problems, zero excuses ✎</li>}
       </ul>
       <div className="st-label mono">dates</div>
-      <ul className="rb-list">
+      <ul className="c45-dates">
         {c.dates.map((x) => (
-          <li key={x.what} className={ctx.today && x.date < ctx.today ? "c45-past" : ""}>
-            <span className="rb-t">{x.what}</span>
-            <span className="leader" />
-            <span className="mono small">{shortDate(x.date)}</span>
+          <li key={x.what} className={!ctx.today ? "" : x.date < ctx.today ? "c45-past" : x === nextDate ? "next" : ""}>
+            <span className="serif">{shortDate(x.date)}</span>
+            <i />
+            <span className="hand">{x.what}</span>
           </li>
         ))}
       </ul>

@@ -24,7 +24,7 @@ npm run build    # static build
 - **Drag a page** (grab anywhere, corners feel best) across the spine and let go. Flick to throw it.
 - **Hover a corner** to lift it a little; click it to turn.
 - Tap a page, swipe on mobile, or use ← → keys. `/` searches.
-- The book rests still; only the pages move. Click the empty background for a heart burst.
+- The book rests still; only the pages move. Click the empty desk for a heart burst.
 
 How it works: resting pages are normal HTML (sharp, links clickable). When a page moves,
 it is snapshotted (`html-to-image`) into a texture and turned as a bendable, lit, shadow-casting

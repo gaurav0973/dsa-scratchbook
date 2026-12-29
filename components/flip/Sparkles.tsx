@@ -80,10 +80,10 @@ export default function Sparkles() {
 
     const parts: P[] = [];
     const spawn = (x?: number, y?: number, burst = false) => {
-      const kind = burst ? (Math.random() < 0.6 ? 0 : 1) : Math.random() < 0.45 ? 3 : Math.floor(Math.random() * 3);
+      const kind = burst ? (Math.random() < 0.6 ? 0 : 1) : 3;
       const mat = pick(mats[kind]).clone();
       const s = new THREE.Sprite(mat);
-      const size = burst ? 0.9 + Math.random() * 0.9 : kind === 3 ? 0.25 + Math.random() * 0.35 : 0.5 + Math.random() * 0.9;
+      const size = burst ? 0.9 + Math.random() * 0.9 : 0.16 + Math.random() * 0.26;
       s.scale.set(size, size, 1);
       s.position.set(x ?? (Math.random() - 0.5) * 70, y ?? (Math.random() - 0.5) * 44, burst ? 4 : -25 + Math.random() * 40);
       scene.add(s);
@@ -91,7 +91,7 @@ export default function Sparkles() {
       const sp = 6 + Math.random() * 8;
       const p: P = {
         s,
-        v: burst ? new THREE.Vector3(Math.cos(a) * sp, Math.sin(a) * sp + 4, 0) : new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.35 + Math.random() * 0.6, 0),
+        v: burst ? new THREE.Vector3(Math.cos(a) * sp, Math.sin(a) * sp + 4, 0) : new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.2 + Math.random() * 0.35, 0),
         spin: (Math.random() - 0.5) * 1.2,
         base: mat.opacity,
         life: burst ? 1.4 : undefined,
@@ -99,7 +99,8 @@ export default function Sparkles() {
       };
       parts.push(p);
     };
-    for (let i = 0; i < 90; i++) spawn();
+    // dust in the lamp light; a click on the desk still throws hearts
+    for (let i = 0; i < 34; i++) spawn();
 
     const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
     const onMove = (e: PointerEvent) => {

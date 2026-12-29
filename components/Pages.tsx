@@ -82,15 +82,14 @@ function Polaroid({
 /* ---------- pages ---------- */
 
 const COVER_DOODLES = [
-  { t: "{ }", x: 14, y: 6, r: -12, s: 1.6 },
-  { t: "O(n)", x: 70, y: 4, r: 8, s: 1.1 },
-  { t: "i++", x: 84, y: 30, r: 14, s: 1 },
+  { t: "{ }", x: 13, y: 26, r: -12, s: 1.5 },
+  { t: "O(n)", x: 47, y: 1.4, r: -3, s: 1 },
+  { t: "i++", x: 88, y: 57, r: 14, s: 1 },
   { t: "[0,1,2]", x: 12, y: 40, r: -8, s: 0.9 },
-  { t: "→", x: 86, y: 52, r: 0, s: 1.6 },
+  { t: "≠", x: 91, y: 51, r: 8, s: 1.2 },
   { t: "≤", x: 16, y: 64, r: 10, s: 1.4 },
-  { t: "dp[i]", x: 78, y: 72, r: -10, s: 1 },
-  { t: "★", x: 46, y: 95, r: 0, s: 1 },
-  { t: "log n", x: 60, y: 90, r: 6, s: 0.9 },
+  { t: "dp[i]", x: 12, y: 57, r: -10, s: 1 },
+  { t: "log n", x: 85, y: 34.5, r: 8, s: 0.9 },
 ];
 
 function Cover({ ctx }: { ctx: PageCtx }) {
@@ -291,7 +290,7 @@ function IndexPage({ pg, ctx, n }: { pg: Extract<PageDesc, { kind: "index" }>; c
 
 function TopicTitle({ pg, n }: { pg: Extract<PageDesc, { kind: "topicTitle" }>; n: number }) {
   return (
-    <div className="pg paper topic-title" style={{ background: pg.topic.color }}>
+    <div className="pg paper topic-title" style={{ backgroundColor: pg.topic.color }}>
       <div className="mono small chapter-k">chapter</div>
       <div className="chapter-num">{pad(pg.topic.num)}</div>
       <h2 className="serif chapter-name">{pg.topic.name}</h2>
