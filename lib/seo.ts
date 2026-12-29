@@ -1,7 +1,7 @@
 import { bookConfig } from "@/book.config";
 import type { Problem } from "./types";
 
-export const SITE = "https://dsa-scratchbook.vercel.app";
+export const SITE = "https://dsa45withtuf.mauryai.in";
 export const siteName = `${bookConfig.owner}'s ${bookConfig.title}`;
 
 const c = bookConfig.challenge;

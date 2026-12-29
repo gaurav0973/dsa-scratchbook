@@ -6,7 +6,7 @@
 
 A flip-through 3D scrapbook of my DSA problems: question, links, handwritten notes, solutions and related problems.
 
-**[Open the book](https://dsa-scratchbook.vercel.app)** · [All problems](https://dsa-scratchbook.vercel.app/problems)
+**[Open the book](https://dsa45withtuf.mauryai.in)** · [All problems](https://dsa45withtuf.mauryai.in/problems)
 
 <img src="app/opengraph-image.png" width="720" alt="Maurya's DSA Scratchbook: four problems a day keep the rejection away">
 
