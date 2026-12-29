@@ -200,6 +200,7 @@ function loadProblems(): Omit<Problem, "seq">[] {
       number: typeof info.number === "number" ? info.number : undefined,
       date: typeof info.date === "string" ? info.date : undefined,
       idea: typeof info.idea === "string" ? info.idea : undefined,
+      approach: Array.isArray(info.approach) ? info.approach.map(String) : [],
       statement: typeof info.statement === "string" ? info.statement : undefined,
       examples: normExamples(info.examples),
       constraints: Array.isArray(info.constraints) ? info.constraints.map(String) : [],

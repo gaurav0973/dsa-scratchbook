@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { BookmarkTabs, useBookmarks } from "./Bookmarks";
+import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { getFontEmbedCSS, toCanvas } from "html-to-image";
 import type { BookData, PageDesc } from "@/lib/types";
@@ -103,7 +104,7 @@ function CaptureHost({ store, pages, ctx, W, H }: { store: TextureStore; pages: 
   );
 }
 
-export default function Book({ data }: { data: BookData }) {
+export default function Book({ data, intro }: { data: BookData; intro: string }) {
   const { pages } = data;
   const leaves = pages.length / 2;
 
@@ -638,7 +639,14 @@ export default function Book({ data }: { data: BookData }) {
   return (
     <div className="scene" ref={sceneRef} data-bg>
       <Sparkles />
-      {!size && <div className="booting">opening your scratchbook…</div>}
+      {!size && (
+        <div className="booting">
+          <div>
+            opening your scratchbook…
+            <p>{intro}</p>
+          </div>
+        </div>
+      )}
       <div
         className="stage"
         ref={stageRef}
@@ -681,6 +689,7 @@ export default function Book({ data }: { data: BookData }) {
       {size && <CaptureHost store={store} pages={pages} ctx={ctx} W={W} H={H} />}
 
       <nav className="toplinks" aria-label="my links">
+        <Link href="/problems">problems</Link>
         {data.links.map((l) => (
           <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
             {l.label} ↗

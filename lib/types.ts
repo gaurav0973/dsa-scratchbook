@@ -33,6 +33,7 @@ export interface Problem {
   number?: number; // e.g. LeetCode number
   date?: string;
   idea?: string; // one-line key insight
+  approach: string[]; // the solution in typed steps, shown on /problems/<slug>
   statement?: string; // problem statement (blank line = new paragraph)
   examples: Example[];
   constraints: string[];

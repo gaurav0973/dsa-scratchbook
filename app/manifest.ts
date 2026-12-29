@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 import { bookConfig } from "@/book.config";
+import { siteDescription, siteName } from "@/lib/seo";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${bookConfig.owner}'s ${bookConfig.title}`,
+    name: siteName,
     short_name: bookConfig.title,
-    description: "A digital scratchbook of DSA problems, handwritten notes and solutions.",
+    description: siteDescription,
     start_url: "/",
     display: "standalone",
     background_color: "#48342a",

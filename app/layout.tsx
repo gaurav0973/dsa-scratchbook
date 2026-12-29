@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Instrument_Serif, Space_Mono, Geist } from "next/font/google";
 import { bookConfig } from "@/book.config";
+import { SITE, siteDescription as description, siteName as name } from "@/lib/seo";
 import "./globals.css";
 
 const hand = Caveat({ variable: "--font-hand", subsets: ["latin"], weight: ["500", "700"] });
@@ -8,13 +9,11 @@ const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], w
 const mono = Space_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "700"] });
 const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
 
-const name = `${bookConfig.owner}'s ${bookConfig.title}`;
-const description = "A digital scratchbook of DSA problems, handwritten notes and solutions.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dsa-scratchbook.vercel.app"),
-  title: name,
+  metadataBase: new URL(SITE),
+  title: { default: `${name}: handwritten notes and solutions`, template: `%s | ${name}` },
   description,
+  authors: [{ name: bookConfig.owner, url: SITE }],
   applicationName: name,
   appleWebApp: { title: bookConfig.title },
   openGraph: { title: name, description, siteName: name, url: "/", type: "website" },

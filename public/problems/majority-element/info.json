@@ -5,6 +5,14 @@
   "difficulty": "Easy",
   "date": "2026-12-19",
   "statement": "You get an array nums of size n. Return its majority element: the value that shows up more than ⌊n / 2⌋ times. You can assume such an element always exists.",
+  "approach": [
+    "Keep two variables: a possible answer and a count that starts at 0.",
+    "If the count is 0, the seat is empty: take the current element as the possible answer and set the count to 1.",
+    "Otherwise, if the current element equals the possible answer, add 1 to the count.",
+    "Otherwise the seat is taken by a different element, so subtract 1 from the count.",
+    "The order of these checks matters: check for a count of 0 first.",
+    "After the loop, the possible answer is the majority element. If one is not guaranteed to exist, count it once more to verify."
+  ],
   "examples": [
     {
       "input": "nums = [3,2,3]",

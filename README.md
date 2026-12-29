@@ -52,6 +52,18 @@ Make a folder in `public/problems/` (folder name = URL: `/#majority-element`) wi
 Any image type works (png / jpg / webp …). Folders starting with `_` are ignored.
 Mark a similar problem as done with `"done": true` in its `related` entry.
 
+### Search engines and AI assistants
+
+Every problem also gets a plain page at `/problems/<folder name>`, listed on `/problems`, in `sitemap.xml` and in `llms.txt`.
+These come from `info.json` by themselves. Photos can't be read as text, so type the solution too:
+
+```json
+"idea": "one sentence with the key insight",
+"approach": ["first step", "second step"]
+```
+
+If the site moves to another domain, change `SITE` in `lib/seo.ts`.
+
 ## Commit45 challenge
 
 The book is a planner for takeUforward's Commit45 (1 Jan to 14 Feb 2027, 4 problems a day). All 45 days are already in it:
