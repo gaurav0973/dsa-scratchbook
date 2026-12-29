@@ -1,0 +1,40 @@
+{
+  "title": "Problem name",
+  "number": 0,
+  "topic": "Arrays",
+  "difficulty": "Medium",
+  "date": "2026-12-19",
+  "order": 1,
+  "statement": "Write the problem in your own words.\n\nA blank line starts a new paragraph.",
+  "examples": [
+    {
+      "input": "nums = [1,2,3]",
+      "output": "6"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 10⁵",
+    "-10⁹ ≤ nums[i] ≤ 10⁹"
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "patterns": [
+    "Moore's voting"
+  ],
+  "mistakes": [
+    "forgot the empty-array case"
+  ],
+  "links": {
+    "leetcode": "https://leetcode.com/problems/...",
+    "striver": "https://takeuforward.org/..."
+  },
+  "related": [
+    {
+      "title": "Some similar problem",
+      "url": "https://leetcode.com/problems/...",
+      "done": false
+    }
+  ]
+}

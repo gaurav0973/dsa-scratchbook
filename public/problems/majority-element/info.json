@@ -1,0 +1,33 @@
+{
+  "title": "Majority Element",
+  "number": 169,
+  "topic": "Arrays",
+  "difficulty": "Easy",
+  "date": "2026-12-19",
+  "statement": "You get an array nums of size n. Return its majority element: the value that shows up more than ⌊n / 2⌋ times. You can assume such an element always exists.",
+  "examples": [
+    {
+      "input": "nums = [3,2,3]",
+      "output": "3"
+    },
+    {
+      "input": "nums = [2,2,1,1,1,2,2]",
+      "output": "2"
+    }
+  ],
+  "constraints": [
+    "n == nums.length",
+    "1 ≤ n ≤ 5 · 10⁴",
+    "-10⁹ ≤ nums[i] ≤ 10⁹",
+    "follow-up: O(n) time, O(1) space"
+  ],
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "links": {
+    "leetcode": "https://leetcode.com/problems/majority-element/",
+    "striver": "https://takeuforward.org/data-structure/find-the-majority-element-that-occurs-more-than-n-2-times/"
+  },
+  "related": []
+}
