@@ -18,25 +18,16 @@ How it works: resting pages are normal HTML (sharp, links clickable). When a pag
 it is snapshotted (`html-to-image`) into a texture and turned as a bendable, lit, shadow-casting
 sheet in three.js (`components/flip/FlipEngine.ts`), laid exactly over the HTML book.
 
-## Bookmarks
-
-Press **b** (or the *bookmark* button) on any spread, write a little note and pick a color.
-The open spread's bookmark hangs from the spine like a ribbon; the others stick out of the
-book's edge as paper tabs (hover to read the note, click to jump). A bookmark on a problem or a day follows
-it even when new problems push the page numbers around. Bookmarks are saved in this
-browser (localStorage), so they don't sync across devices.
-
 ## Revising with the book
 
 | what | how |
 | --- | --- |
 | **Confidence stamps** | On a solution page, under *how did it go?*, stamp it 😎 nailed it / 🤔 shaky / 😵 redo. The stamp is inked on the page and the chapter's box takes its color. |
-| **Revision reminders** | A stamp plans the next revision by itself (redo → 3 days, shaky → 7, nailed → 30); or pick 3d / 7d / 30d. Due problems get a *revise me!* sticker; the **⟳ revise** button (or **r**) lists them. |
+| **Revision reminders** | A stamp plans the next revision by itself (redo → 3 days, shaky → 7, nailed → 30); or pick 3d / 7d / 30d. Due problems get a *revise me!* sticker, and the *revision board* lists them. |
 | **Hide solutions** | ⚙ settings → *hide solutions*: solution pages stay folded until you tap them, so you try first. |
 | **Patterns** | On a problem page tap **+ pattern** and write any name (e.g. *two pointers*). Tap a pattern to see every problem that uses it. You can also list them in `info.json` as `"patterns"`. |
 | **Bugs I made** | Every chapter ends with a *bugs I made* page: type a mistake (and pick the problem). `"mistakes"` in `info.json` shows up there too. |
 | **Stats** | *the numbers* (solved per week, by difficulty, by chapter) and the *revision board*, right after the 45 days. |
-| **Doodles & sticky notes** | **✎ draw** (or **d**): pens, highlighter, eraser, undo; **note** = tap anywhere to stick a note (drag its tape to move it). |
 | **Page-turn sound** | a soft paper rustle; switch it off in ⚙ settings. |
 
 All of this is saved in this browser (localStorage). It won't move to another device by itself.

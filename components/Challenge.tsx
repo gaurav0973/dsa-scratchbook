@@ -226,7 +226,7 @@ export function CoverDays({ ctx }: { ctx: PageCtx }) {
         const awake = state === "done" || state === "today";
         const fill = { "": "#fffdf9", soon: "#fffdf9", behind: "#ffe28a", today: "#ffb3c7", done: "#a9e3bf" }[state];
         return (
-          <g key={i} transform={`translate(${10 + (i % DAYS_IN_WEEK) * 20} ${10 + Math.floor(i / DAYS_IN_WEEK) * 20})`} stroke="#6b3f6e" fill="none" strokeLinecap="round">
+          <g key={i} transform={`translate(${10 + (i % DAYS_IN_WEEK) * 20} ${10 + Math.floor(i / DAYS_IN_WEEK) * 20})`} stroke="#3b2f2f" fill="none" strokeLinecap="round">
             <circle r={8} fill={fill} strokeWidth={1.2} strokeDasharray={awake || state === "behind" ? undefined : "2 2.2"} />
             {awake ? (
               <>

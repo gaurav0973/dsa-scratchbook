@@ -1,14 +1,14 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { BookmarkPop, BookmarkTabs, useBookmarks } from "./Bookmarks";
+import { BookmarkTabs, useBookmarks } from "./Bookmarks";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { getFontEmbedCSS, toCanvas } from "html-to-image";
 import type { BookData, PageDesc } from "@/lib/types";
 import { PageView, problemOf, type PageCtx } from "./Pages";
-import { InkLayer, NotesLayer, dueText, type Tool } from "./Extras";
+import { InkLayer, NotesLayer } from "./Extras";
 import { WeekTabs } from "./Challenge";
 import { dayNumber, openDay } from "@/lib/challenge";
-import { today as todayIs, STAMPS, daysUntil, isDue, pageKey, patternsOf, updateUser, useUser } from "@/lib/userState";
+import { today as todayIs, pageKey, patternsOf, updateUser, useUser } from "@/lib/userState";
 import { rustle } from "@/lib/sound";
 import { FlipEngine } from "./flip/FlipEngine";
 import { TextureStore } from "./flip/textureStore";
@@ -36,7 +36,6 @@ function measure(): Size {
 
 const pageToLeaf = (idx: number) => (idx % 2 === 0 ? idx / 2 : (idx + 1) / 2);
 const isInteractive = (el: EventTarget | null) => !!(el as HTMLElement | null)?.closest?.("a,button,input,textarea,select,[data-noflip]");
-const PENS = ["#2b2a6b", "#d0456f", "#2f7fd0", "#2f9e62"];
 
 /** one page, exactly as it is drawn in the book and in the WebGL texture */
 function Face({ idx, pg, ctx, onClick, live = false }: { idx: number; pg: PageDesc; ctx: PageCtx; onClick?: (e: React.MouseEvent) => void; live?: boolean }) {
@@ -115,17 +114,11 @@ export default function Book({ data }: { data: BookData }) {
   const [side, setSide] = useState<"left" | "right">("left");
   const [lightbox, setLightbox] = useState<{ imgs: string[]; i: number; title: string; zoom: boolean } | null>(null);
   const [search, setSearch] = useState<string | null>(null);
-  const [bmOpen, setBmOpen] = useState(false);
-  const [tool, setTool] = useState<Tool | null>(null);
-  const [penColor, setPenColor] = useState(PENS[0]);
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const [patternOpen, setPatternOpen] = useState<string | null>(null);
-  const [reviseOpen, setReviseOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const user = useUser();
   const soundRef = useRef(true);
-  const toolRef = useRef<Tool | null>(null);
-  const lastInk = useRef<string | null>(null);
   const [store] = useState(() => new TextureStore());
 
   const curRef = useRef(0);
@@ -147,8 +140,7 @@ export default function Book({ data }: { data: BookData }) {
 
   useEffect(() => {
     soundRef.current = user.prefs.sound;
-    toolRef.current = tool;
-  }, [user.prefs.sound, tool]);
+  }, [user.prefs.sound]);
   const sound = (strength = 1) => soundRef.current && rustle(strength);
 
   useEffect(() => {
@@ -412,7 +404,6 @@ export default function Book({ data }: { data: BookData }) {
   const onPointerDown = (e: React.PointerEvent) => {
     const s = sizeRef.current;
     if (!s) return;
-    if (toolRef.current) return;
     if (s.narrow || e.pointerType === "touch") swipe.current = { x: e.clientX, y: e.clientY };
     if (s.narrow || isInteractive(e.target) || e.button !== 0) return;
     const f = flightRef.current;
@@ -423,7 +414,7 @@ export default function Book({ data }: { data: BookData }) {
 
   const onPointerMove = (e: React.PointerEvent) => {
     const s = sizeRef.current;
-    if (!s || s.narrow || toolRef.current) return;
+    if (!s || s.narrow) return;
     const d = drag.current;
     const eng = engineRef.current;
     if (d && e.buttons & 1) {
@@ -515,23 +506,9 @@ export default function Book({ data }: { data: BookData }) {
       suppressClick.current = false;
       return;
     }
-    if (isInteractive(e.target) || toolRef.current) return;
+    if (isInteractive(e.target)) return;
     if (isLeft) prev();
     else next();
-  };
-
-  /* ---------- doodles ---------- */
-
-  const undoInk = () => {
-    const k = lastInk.current;
-    if (!k) return;
-    updateUser((s) => {
-      s.ink[k] = (s.ink[k] ?? []).slice(0, -1);
-    });
-  };
-  const clearSpreadInk = () => {
-    const keys = [2 * current - 1, 2 * current].filter((i) => i >= 0 && i < pages.length).map((i) => pageKey(pages[i], i));
-    updateUser((s) => keys.forEach((k) => delete s.ink[k]));
   };
 
   /* ---------- url, keys ---------- */
@@ -564,23 +541,14 @@ export default function Book({ data }: { data: BookData }) {
         if (e.key === "Escape") setSearch(null);
         return;
       }
-      if (bmOpen || patternOpen !== null || reviseOpen || settingsOpen) {
+      if (patternOpen !== null || settingsOpen) {
         if (e.key === "Escape") {
-          setBmOpen(false);
           setPatternOpen(null);
-          setReviseOpen(false);
           setSettingsOpen(false);
         }
         return;
       }
-      if (e.metaKey || e.ctrlKey || e.altKey) {
-        if (tool && e.key.toLowerCase() === "z") {
-          e.preventDefault();
-          undoInk();
-        }
-        return;
-      }
-      if (tool && e.key === "Escape") return setTool(null);
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (lightbox) {
         if (e.key === "Escape") setLightbox(null);
         if (e.key === "ArrowRight") setLightbox((l) => l && { ...l, i: Math.min(l.imgs.length - 1, l.i + 1), zoom: false });
@@ -592,9 +560,6 @@ export default function Book({ data }: { data: BookData }) {
       else if (e.key === "Home") flipTo(0);
       else if (e.key === "Escape") setSearch(null);
       else if (e.key === "t") goToday();
-      else if (e.key === "b") setBmOpen(true);
-      else if (e.key === "d") setTool((t) => (t ? null : "pen"));
-      else if (e.key === "r") setReviseOpen(true);
       else if (e.key === "/") {
         e.preventDefault();
         setSearch("");
@@ -602,7 +567,7 @@ export default function Book({ data }: { data: BookData }) {
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [next, prev, flipTo, goToday, lightbox, bmOpen, patternOpen, reviseOpen, settingsOpen, tool]);
+  }, [next, prev, flipTo, goToday, lightbox, patternOpen, settingsOpen]);
 
   const ctx: PageCtx = useMemo(
     () => ({
@@ -614,11 +579,12 @@ export default function Book({ data }: { data: BookData }) {
       revealed,
       reveal: (slug) => setRevealed((r) => new Set(r).add(slug)),
       openPattern: setPatternOpen,
-      tool,
-      penColor,
-      onInk: (k) => (lastInk.current = k),
+      // drawing is switched off: saved doodles and notes are only shown
+      tool: null,
+      penColor: "",
+      onInk: () => {},
     }),
-    [data, goToPage, today, user, revealed, tool, penColor],
+    [data, goToPage, today, user, revealed],
   );
 
   const results = useMemo(() => {
@@ -656,16 +622,6 @@ export default function Book({ data }: { data: BookData }) {
   const stack = (n: number) => Math.min(14, Math.ceil(n * 0.7));
 
   const bm = useBookmarks(pages);
-  // the page a new bookmark goes on: the visible one in narrow mode, else the left page of the spread
-  const bmPage = current === 0 ? 0 : current === leaves ? 2 * current - 1 : size?.narrow && side === "right" ? 2 * current : 2 * current - 1;
-  const bmPg = pages[bmPage];
-  const bmDefault = bmPg ? (problemOf(bmPg)?.title ?? (bmPg.kind === "topicTitle" ? bmPg.topic.name : "")) : "";
-  const marked = bm.marks.some((m) => m.leaf === current);
-
-  const dueList = data.problems
-    .filter((p) => user.rev[p.slug]?.due)
-    .sort((a, b) => user.rev[a.slug]!.due!.localeCompare(user.rev[b.slug]!.due!));
-  const dueNow = dueList.filter((p) => isDue(user.rev[p.slug])).length;
   const problemPage = (slug: string) => pages.findIndex((pg) => pg.kind === "problem" && pg.p.slug === slug);
   const withPattern = (name: string) =>
     data.problems.filter((p) => patternsOf(user, p.slug, p.patterns).some((x) => x.toLowerCase() === name.toLowerCase()));
@@ -684,7 +640,7 @@ export default function Book({ data }: { data: BookData }) {
       <Sparkles />
       {!size && <div className="booting">opening your scratchbook…</div>}
       <div
-        className={`stage ${tool ? `tool-${tool}` : ""}`}
+        className="stage"
         ref={stageRef}
         style={{ "--pw": `${W}px`, "--ph": `${H}px`, visibility: size ? "visible" : "hidden" } as CSSProperties}
         onPointerDown={onPointerDown}
@@ -756,62 +712,10 @@ export default function Book({ data }: { data: BookData }) {
           <span className="tb-short">⌕</span>
           <span className="tb-text">search</span>
         </button>
-        <button className={`tb-bm ${marked ? "on" : ""}`} onClick={() => setBmOpen(true)} title="bookmarks (b)">
-          <svg viewBox="0 0 12 16" aria-hidden>
-            <path d="M1.5 1h9v14L6 11.2 1.5 15z" />
-          </svg>
-          <span className="tb-text">bookmark</span>
-        </button>
-        <button className="tb-rev" onClick={() => setReviseOpen(true)} title="revision reminders (r)">
-          ⟳ <span className="tb-text">revise</span>
-          {dueNow > 0 && <b className="tb-badge">{dueNow}</b>}
-        </button>
-        <button className={`tb-draw ${tool ? "on" : ""}`} onClick={() => setTool((t) => (t ? null : "pen"))} title="doodle & sticky notes (d)">
-          ✎ <span className="tb-text">draw</span>
-        </button>
         <button onClick={() => setSettingsOpen(true)} aria-label="settings" title="settings">
           ⚙
         </button>
       </nav>
-
-      {tool && (
-        <div className="drawbar">
-          {PENS.map((c) => (
-            <button
-              key={c}
-              className={`pen-dot ${tool === "pen" && penColor === c ? "on" : ""}`}
-              style={{ background: c }}
-              aria-label="pen"
-              onClick={() => {
-                setTool("pen");
-                setPenColor(c);
-              }}
-            />
-          ))}
-          <button className={tool === "hl" ? "on" : ""} onClick={() => setTool("hl")} title="highlighter">
-            <span className="hl-ico" /> highlight
-          </button>
-          <button className={tool === "note" ? "on" : ""} onClick={() => setTool("note")} title="tap a page to stick a note">
-            ▭ note
-          </button>
-          <button className={tool === "erase" ? "on" : ""} onClick={() => setTool("erase")} title="eraser: rub over a line">
-            ⌫ erase
-          </button>
-          <span className="tb-sep" />
-          <button onClick={undoInk} title="undo (ctrl+z)">
-            ↶
-          </button>
-          <button onClick={clearSpreadInk} title="clear doodles on these pages">
-            clear
-          </button>
-          <button className="db-done" onClick={() => setTool(null)}>
-            done ✓
-          </button>
-          <span className="db-hint hand">
-            {tool === "note" ? "tap anywhere on a page to stick a note" : tool === "erase" ? "rub over a line to erase it" : "draw right on the page"}
-          </span>
-        </div>
-      )}
 
       {patternOpen !== null && (
         <div className="search-pop" onClick={() => setPatternOpen(null)}>
@@ -857,61 +761,6 @@ export default function Book({ data }: { data: BookData }) {
         </div>
       )}
 
-      {reviseOpen && (
-        <div className="search-pop" onClick={() => setReviseOpen(false)}>
-          <div className="search-card bm-card" onClick={(e) => e.stopPropagation()}>
-            <div className="bm-card-head">
-              <span className="serif">
-                revise <em>today</em>
-              </span>
-              <span className="mono small dim">{dueNow} due</span>
-            </div>
-            <ul>
-              {dueList.map((p) => {
-                const r = user.rev[p.slug]!;
-                const d = daysUntil(r.due!);
-                return (
-                  <li key={p.slug} className={`bm-item ${d <= 0 ? "is-due" : ""}`}>
-                    <button
-                      onClick={() => {
-                        setReviseOpen(false);
-                        goToPage(problemPage(p.slug));
-                      }}
-                    >
-                      <span>{r.stamp ? STAMPS[r.stamp].emoji : "○"}</span>
-                      <span className="s-title">{p.title}</span>
-                      <span className="s-topic">{dueText(r.due)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-              {dueList.length === 0 && (
-                <li className="s-empty">
-                  nothing planned yet ✦ stamp a problem on its solution page (😎 / 🤔 / 😵) and it comes back here when it&apos;s time
-                </li>
-              )}
-            </ul>
-            {dueNow > 0 && (
-              <div className="rev-quick mono small dim">
-                tip: open one, re-solve it, then stamp it again
-                <button
-                  className="bm-btn ghost"
-                  onClick={() => {
-                    const first = dueList.find((p) => isDue(user.rev[p.slug]));
-                    if (first) {
-                      setReviseOpen(false);
-                      goToPage(problemPage(first.slug));
-                    }
-                  }}
-                >
-                  start →
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
       {settingsOpen && (
         <div className="search-pop" onClick={() => setSettingsOpen(false)}>
           <div className="search-card bm-card settings-card" onClick={(e) => e.stopPropagation()}>
@@ -952,19 +801,6 @@ export default function Book({ data }: { data: BookData }) {
           </div>
         </div>
       )}
-      {bmOpen && (
-        <BookmarkPop
-          marks={bm.marks}
-          page={bmPage}
-          pageLabel={current === 0 ? "the cover" : `p. ${bmPage}`}
-          defaultNote={bmDefault}
-          onSave={bm.save}
-          onRemove={bm.remove}
-          onJump={goToPage}
-          onClose={() => setBmOpen(false)}
-        />
-      )}
-
       {search !== null && (
         <div className="search-pop" onClick={() => setSearch(null)}>
           <div className="search-card" onClick={(e) => e.stopPropagation()}>

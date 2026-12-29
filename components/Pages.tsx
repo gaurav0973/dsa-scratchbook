@@ -218,8 +218,7 @@ function InsideCover({ data }: { data: BookData }) {
         <br />→ or tap a page / use arrow keys
         <br />→ press t for today&apos;s page
         <br />→ tap any photo to zoom in
-        <br />→ press b to tuck in a bookmark
-        <br />→ press d to doodle or stick notes
+        <br />→ press / to find a problem
       </div>
       <Sticker name="bear" style={{ bottom: "4%", right: "6%", width: "4.2em", height: "4.2em", transform: "rotate(8deg)" }} />
       <Sticker name="heart" style={{ top: "4%", right: "8%", width: "2.6em", height: "2.6em", transform: "rotate(14deg)" }} />
@@ -696,10 +695,6 @@ function BackCover({ ctx }: { ctx: PageCtx }) {
   const data = ctx.data;
   return (
     <div className="pg cover back-cover">
-      <div className="cover-blobs">
-        <i style={{ top: "5%", left: "30%", width: "70%", background: "#d8ccff" }} />
-        <i style={{ top: "65%", left: "-20%", width: "65%", background: "#ffd1e6" }} />
-      </div>
       <div className="back-blurb">
         {data.challenge ? (
           <BackBlurb ctx={ctx} />
