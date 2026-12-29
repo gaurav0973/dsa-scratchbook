@@ -1,6 +1,18 @@
-# ✦ DSA Scratchbook
+<div align="center">
+
+<img src="app/icon.svg" width="112" alt="DSA Scratchbook logo: a smiling kraft paper notebook">
+
+# Maurya's DSA Scratchbook
 
 A flip-through 3D scrapbook of my DSA problems: question, links, handwritten notes, solutions and related problems.
+
+**[Open the book](https://dsa-scratchbook.vercel.app)** · [All problems](https://dsa-scratchbook.vercel.app/problems)
+
+<img src="app/opengraph-image.png" width="720" alt="Maurya's DSA Scratchbook: four problems a day keep the rejection away">
+
+</div>
+
+## Running it
 
 ```bash
 npm run dev      # http://localhost:3000, picks up new problems on refresh
@@ -87,3 +99,16 @@ The challenge is run from `Desktop/striver-45`: its `challenge.py` makes the pro
 The `topic` in `info.json` decides the topic chapter at the back. Chapter order and colours are in `book.config.ts`
 (also your name, cover line, the links at the top of the page, etc.). Inside a chapter, problems sort by `order`, then `date`.
 
+## Logo, name and share image
+
+The tab name, page descriptions and installed-app name are built from `owner`, `title` and `challenge` in `book.config.ts`. The images are plain files:
+
+| file | where it shows |
+| --- | --- |
+| `app/icon.svg` | the browser tab, and the top of this README (the master logo) |
+| `app/favicon.ico` | the browser tab where SVG icons don't work |
+| `app/apple-icon.png` | the iPhone and iPad home screen (180 × 180) |
+| `public/icons/` | the installed app on Android and desktop, set in `app/manifest.ts` |
+| `app/opengraph-image.png` | the preview card when the link is shared (1200 × 630); its alt text is in `opengraph-image.alt.txt` |
+
+Changing `icon.svg` does not redraw the others, and the name and motto on the share image are part of the picture. If the logo, name or motto changes, export those files again.
