@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-const COLORS = ["#ffb3cf", "#ffd6a5", "#fdffb6", "#caffbf", "#a0e7ff", "#c8b6ff", "#ffc6ff", "#ffffff"];
+const COLORS = ["#ffb7c9", "#ffd6a5", "#ffe9a8", "#cbe8d3", "#e8b48a", "#fbf6ec", "#ffffff"];
 
 function drawShape(kind: number, color: string) {
   const c = document.createElement("canvas");
