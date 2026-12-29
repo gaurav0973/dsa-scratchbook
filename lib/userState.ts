@@ -108,6 +108,8 @@ export function pageKey(pg: PageDesc, idx: number): string {
       return `m:${pg.topic.name}`;
     case "challenge":
       return `c45:${pg.part}`;
+    case "day":
+      return `day:${pg.day}:${pg.side}`;
     default:
       return `${pg.kind}:${idx}`;
   }

@@ -22,8 +22,8 @@ sheet in three.js (`components/flip/FlipEngine.ts`), laid exactly over the HTML 
 
 Press **b** (or the *bookmark* button) on any spread, write a little note and pick a color.
 The open spread's bookmark hangs from the spine like a ribbon; the others stick out of the
-book's edge as paper tabs (hover to read the note, click to jump). A bookmark on a problem follows
-that problem even when new problems push the page numbers around. Bookmarks are saved in this
+book's edge as paper tabs (hover to read the note, click to jump). A bookmark on a problem or a day follows
+it even when new problems push the page numbers around. Bookmarks are saved in this
 browser (localStorage), so they don't sync across devices.
 
 ## Revising with the book
@@ -35,7 +35,7 @@ browser (localStorage), so they don't sync across devices.
 | **Hide solutions** | ⚙ settings → *hide solutions*: solution pages stay folded until you tap them, so you try first. |
 | **Patterns** | On a problem page tap **+ pattern** and write any name (e.g. *two pointers*). Tap a pattern to see every problem that uses it. You can also list them in `info.json` as `"patterns"`. |
 | **Bugs I made** | Every chapter ends with a *bugs I made* page: type a mistake (and pick the problem). `"mistakes"` in `info.json` shows up there too. |
-| **Stats** | *the numbers* (solved per week, by difficulty, by chapter) and the *revision board*, right after the contents. |
+| **Stats** | *the numbers* (solved per week, by difficulty, by chapter) and the *revision board*, right after the 45 days. |
 | **Doodles & sticky notes** | **✎ draw** (or **d**): pens, highlighter, eraser, undo; **note** = tap anywhere to stick a note (drag its tape to move it). |
 | **Page-turn sound** | a soft paper rustle; switch it off in ⚙ settings. |
 
@@ -63,17 +63,24 @@ Mark a similar problem as done with `"done": true` in its `related` entry.
 
 ## Commit45 challenge
 
-The spread after the revision board follows takeUforward's Commit45 (1 Jan to 14 Feb 2027): 45 days with 4 problems each, my points, and the dates that matter. A problem counts when its `info.json` has:
+The book is a planner for takeUforward's Commit45 (1 Jan to 14 Feb 2027, 4 problems a day). All 45 days are already in it:
+
+- **Day spread**: the day and its date on the left, four slots on the right. A slot shows the problem's photo and points once it is solved. The problems of a day come right after it.
+- **Week tabs** on top of the book, **day N** in the toolbar (or **t**) for today, `/#day-5` for a link to a day.
+- **45 days** and **the score**: every day at a glance, my points, and the dates that matter.
+- **Topics** are at the back: every problem again, by topic, with the bugs I made.
+
+A problem moves into its day when its `info.json` has:
 
 ```json
 "commit45": { "day": 5, "solved": "2027-01-05" }
 ```
 
-Solved on its own day = 20 points, later = 15. It is my own count; the real score is on takeUforward. Dates are in `book.config.ts`.
-The challenge is run from `Desktop/striver-45`: its `challenge.py` makes the problem's folder and fills this in.
+Solved on its own day = 20 points, later = 15. It is my own count; the real score is on takeUforward. The line on a day page comes from `days.json` (`{ "5": "binary search finally clicked" }`). Dates are in `book.config.ts`.
+The challenge is run from `Desktop/striver-45`: its `challenge.py` makes the problem's folder and fills all of this in.
 
 ## Chapters
 
-The `topic` in `info.json` decides the chapter. Chapter order and colours are in `book.config.ts`
-(also your name, cover line, etc.). Inside a chapter, problems sort by `order`, then `date`.
+The `topic` in `info.json` decides the topic chapter at the back. Chapter order and colours are in `book.config.ts`
+(also your name, cover line, the links at the top of the page, etc.). Inside a chapter, problems sort by `order`, then `date`.
 

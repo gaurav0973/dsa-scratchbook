@@ -12,7 +12,9 @@ import type {
   Problem,
   RelatedItem,
   Topic,
+  Week,
 } from "./types";
+import { DAYS_IN_WEEK, dayDate, shortDate } from "./challenge";
 
 const ROOT = path.join(process.cwd(), "public", "problems");
 const IMG = /\.(png|jpe?g|webp|gif|avif|svg)$/i;
@@ -217,6 +219,16 @@ function loadProblems(): Omit<Problem, "seq">[] {
   return out;
 }
 
+/** days.json: { "5": "one line about day 5" } */
+function loadDayLines(): Record<string, string> {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(process.cwd(), "days.json"), "utf8"));
+  } catch (e) {
+    console.warn("[scratchbook] could not read days.json:", (e as Error).message);
+    return {};
+  }
+}
+
 const INDEX_LINES_PER_PAGE = 15;
 const GRID_CELLS_PER_PAGE = 20;
 
@@ -241,17 +253,22 @@ export function loadBook(): BookData {
   }));
   const topicIdx = new Map(topics.map((t, i) => [t.name, i]));
 
+  // challenge problems live under their day; everything else under its topic
+  const challenge = bookConfig.challenge;
+  const dayOf = (p: Omit<Problem, "seq">) => (challenge && p.commit45 && p.commit45.day >= 1 && p.commit45.day <= challenge.days ? p.commit45.day : undefined);
   raw.sort(
     (a, b) =>
-      topicIdx.get(a.topic)! - topicIdx.get(b.topic)! ||
+      (dayOf(a) ?? 1e9) - (dayOf(b) ?? 1e9) ||
+      (dayOf(a) ? 0 : topicIdx.get(a.topic)! - topicIdx.get(b.topic)!) ||
       (a.order ?? 1e9) - (b.order ?? 1e9) ||
-      (a.date ?? "").localeCompare(b.date ?? "") ||
+      (a.commit45?.solved ?? a.date ?? "").localeCompare(b.commit45?.solved ?? b.date ?? "") ||
       natural(a.title, b.title),
   );
   const problems: Problem[] = raw.map((p, i) => ({ ...p, seq: i + 1 }));
 
   // ---- pages
-  const indexLines = topics.length + problems.length;
+  const weekCount = challenge ? Math.ceil(challenge.days / DAYS_IN_WEEK) : 0;
+  const indexLines = weekCount + topics.length + problems.filter((p) => !dayOf(p)).length;
   const indexParts = Math.max(1, Math.ceil(indexLines / INDEX_LINES_PER_PAGE));
 
   const pages: PageDesc[] = [{ kind: "cover" }, { kind: "insideCover" }];
@@ -261,21 +278,44 @@ export function loadBook(): BookData {
     pages.push({ kind: "index", entries: [], part: i + 1, parts: indexParts });
   }
 
-  pages.push({ kind: "stats", part: 1 }, { kind: "stats", part: 2 });
-
-  // every chapter / problem starts on a left page (odd index)
+  // every spread starts on a left page (odd index)
   let fillerN = 0;
   const startLeft = () => {
     if (pages.length % 2 === 0) pages.push({ kind: "filler", seed: `f${fillerN++}` });
   };
 
-  if (bookConfig.challenge) {
-    startLeft();
-    pages.push({ kind: "challenge", part: 1 }, { kind: "challenge", part: 2 });
-  }
-
   const entries: IndexEntry[] = [];
   const problemStart = new Map<string, number>();
+  const pushProblem = (p: Problem, color: string) => {
+    startLeft();
+    problemStart.set(p.slug, pages.length);
+    // one problem = one spread: problem + notes on the left, all solution pages on the right
+    pages.push({ kind: "problem", p, color }, { kind: "solution", p, color });
+  };
+
+  startLeft();
+  if (challenge) pages.push({ kind: "challenge", part: 1 }, { kind: "challenge", part: 2 });
+  pages.push({ kind: "stats", part: 1 }, { kind: "stats", part: 2 });
+
+  const weeks: Week[] = [];
+  const dayPages: number[] = [];
+  if (challenge) {
+    const lines = loadDayLines();
+    for (let day = 1; day <= challenge.days; day++) {
+      if ((day - 1) % DAYS_IN_WEEK === 0) {
+        const num = weeks.length + 1;
+        const last = Math.min(challenge.days, day + DAYS_IN_WEEK - 1);
+        const label = `${shortDate(dayDate(challenge, day))} to ${shortDate(dayDate(challenge, last))}`;
+        weeks.push({ num, color: PASTELS[(num - 1) % PASTELS.length], label, page: pages.length });
+        entries.push({ type: "week", label: `days ${day} to ${last}`, page: pages.length, color: weeks[num - 1].color, num });
+      }
+      const week = weeks[weeks.length - 1];
+      const list = problems.filter((p) => dayOf(p) === day);
+      dayPages.push(pages.length);
+      pages.push({ kind: "day", side: "left", day, week, problems: list, line: lines[day] }, { kind: "day", side: "right", day, week, problems: list });
+      list.forEach((p) => pushProblem(p, week.color));
+    }
+  }
 
   for (const topic of topics) {
     const list = problems.filter((p) => p.topic === topic.name);
@@ -290,12 +330,9 @@ export function loadBook(): BookData {
     }
 
     for (const p of list) {
-      startLeft();
-      problemStart.set(p.slug, pages.length);
-      entries.push({ type: "problem", label: p.title, page: pages.length, difficulty: p.difficulty, seq: p.seq });
-      // one problem = one spread: problem + notes on the left, all solution pages on the right
-      pages.push({ kind: "problem", p, color: topic.color });
-      pages.push({ kind: "solution", p, color: topic.color });
+      if (dayOf(p)) continue; // its pages are under its day
+      pushProblem(p, topic.color);
+      entries.push({ type: "problem", label: p.title, page: problemStart.get(p.slug)!, difficulty: p.difficulty, seq: p.seq });
     }
     // chapter ends with a "bugs I made" page
     startLeft();
@@ -316,10 +353,13 @@ export function loadBook(): BookData {
     pages,
     problems,
     topics,
-    challenge: bookConfig.challenge,
+    challenge,
+    weeks,
+    dayPages,
     owner: bookConfig.owner,
     title: bookConfig.title,
     startedOn: bookConfig.startedOn,
     coverLine: bookConfig.coverLine,
+    links: bookConfig.links,
   };
 }

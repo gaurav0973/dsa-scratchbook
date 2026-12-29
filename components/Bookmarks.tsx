@@ -2,10 +2,11 @@
 
 import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { PageDesc } from "@/lib/types";
+import { pageKey } from "@/lib/userState";
 
 /* ---------- storage (this browser only) ---------- */
 
-type Saved = { id: string; page: number; slug?: string; side?: "problem" | "solution"; note: string; color: string };
+type Saved = { id: string; page: number; key?: string; slug?: string; side?: "problem" | "solution"; note: string; color: string };
 export type Mark = Saved & { at: number; leaf: number };
 
 const KEY = "scratchbook.bookmarks.v1";
@@ -42,7 +43,7 @@ export const BM_COLORS = ["#ff9ec4", "#ffd36e", "#8fd9b6", "#a9b8ff", "#c9a8ff",
 
 const leafOf = (idx: number) => (idx % 2 === 0 ? idx / 2 : (idx + 1) / 2);
 
-/** a problem bookmark follows its problem even when new problems shift the page numbers */
+/** a bookmark follows its problem, day or topic even when new problems shift the page numbers */
 export function useBookmarks(pages: PageDesc[]) {
   const saved = useSyncExternalStore(subscribe, read, () => EMPTY);
   const marks = useMemo(() => {
@@ -51,6 +52,9 @@ export function useBookmarks(pages: PageDesc[]) {
       let at = s.page;
       if (s.slug) {
         const f = pages.findIndex((pg) => (pg.kind === "problem" || pg.kind === "solution") && pg.kind === (s.side ?? "problem") && pg.p.slug === s.slug);
+        if (f >= 0) at = f;
+      } else if (s.key) {
+        const f = pages.findIndex((pg, i) => pageKey(pg, i) === s.key);
         if (f >= 0) at = f;
       }
       if (at >= 0 && at < pages.length) out.push({ ...s, at, leaf: leafOf(at) });
@@ -62,7 +66,7 @@ export function useBookmarks(pages: PageDesc[]) {
     const pg = pages[page];
     const p = pg && (pg.kind === "problem" || pg.kind === "solution") ? pg : null;
     const rest = read().filter((s) => s.id !== String(page) && !(p && s.slug === p.p.slug && (s.side ?? "problem") === p.kind));
-    write([...rest, { id: String(page), page, slug: p?.p.slug, side: p?.kind, note: note.trim(), color }]);
+    write([...rest, { id: String(page), page, slug: p?.p.slug, side: p?.kind, key: pg && pageKey(pg, page), note: note.trim(), color }]);
   };
   const remove = (id: string) => write(read().filter((s) => s.id !== id));
   return { marks, save, remove };

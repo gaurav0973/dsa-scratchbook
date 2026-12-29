@@ -6,7 +6,9 @@ import { getFontEmbedCSS, toCanvas } from "html-to-image";
 import type { BookData, PageDesc } from "@/lib/types";
 import { PageView, problemOf, type PageCtx } from "./Pages";
 import { InkLayer, NotesLayer, dueText, type Tool } from "./Extras";
-import { STAMPS, daysUntil, isDue, pageKey, patternsOf, updateUser, useUser } from "@/lib/userState";
+import { WeekTabs } from "./Challenge";
+import { dayNumber, openDay } from "@/lib/challenge";
+import { today as todayIs, STAMPS, daysUntil, isDue, pageKey, patternsOf, updateUser, useUser } from "@/lib/userState";
 import { rustle } from "@/lib/sound";
 import { FlipEngine } from "./flip/FlipEngine";
 import { TextureStore } from "./flip/textureStore";
@@ -22,7 +24,7 @@ function measure(): Size {
   const vh = window.innerHeight;
   const narrow = vw < 760;
   const ratio = 0.72;
-  const availH = vh - (narrow ? 110 : 140);
+  const availH = vh - (narrow ? 150 : 184);
   let W = narrow ? Math.min(vw * 0.9, 520) : Math.min((vw * 0.86) / 2, 580);
   let H = W / ratio;
   if (H > availH) {
@@ -107,6 +109,7 @@ export default function Book({ data }: { data: BookData }) {
   const leaves = pages.length / 2;
 
   const [size, setSize] = useState<Size | null>(null);
+  const [today, setToday] = useState("");
   const [current, setCurrent] = useState(0);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [side, setSide] = useState<"left" | "right">("left");
@@ -153,6 +156,14 @@ export default function Book({ data }: { data: BookData }) {
     on();
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
+  }, []);
+
+  // the date is only known in the browser, and changes at midnight while the book is open
+  useEffect(() => {
+    const check = () => setToday(todayIs());
+    check();
+    const id = setInterval(check, 30_000);
+    return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -215,7 +226,7 @@ export default function Book({ data }: { data: BookData }) {
     };
     t = setTimeout(go, 450);
     return () => clearTimeout(t);
-  }, [user, revealed, store, pages.length]);
+  }, [user, revealed, today, store, pages.length]);
 
   /* ---------- turning ---------- */
 
@@ -328,6 +339,11 @@ export default function Book({ data }: { data: BookData }) {
     if (settled && sizeRef.current?.narrow && c > 0 && c < leaves && side === "right") return setSide("left");
     if (c > 0) flipTo(c - 1, "right");
   }, [flipTo, leaves, side]);
+
+  const toDay = data.challenge ? openDay(data.challenge, today) : 0;
+  const goToday = useCallback(() => {
+    if (toDay) goToPage(data.dayPages[toDay - 1]);
+  }, [toDay, goToPage, data.dayPages]);
 
   /* ---------- drag / peek / tilt ---------- */
 
@@ -525,7 +541,7 @@ export default function Book({ data }: { data: BookData }) {
     if (!sized) return;
     const slug = decodeURIComponent(location.hash.slice(1));
     if (!slug) return;
-    const idx = pages.findIndex((p) => p.kind === "problem" && p.p.slug === slug);
+    const idx = pages.findIndex((p) => (p.kind === "problem" && p.p.slug === slug) || (p.kind === "day" && `day-${p.day}` === slug));
     if (idx > 0 && curRef.current === 0) {
       const t = setTimeout(() => goToPage(idx), 500);
       return () => clearTimeout(t);
@@ -536,7 +552,9 @@ export default function Book({ data }: { data: BookData }) {
     const visible = [pages[2 * current - 1], pages[2 * current]];
     const p = visible.map((v) => v && problemOf(v)).find(Boolean);
     if (current === 0 && location.hash) return; // keep a deep link until we have jumped
-    history.replaceState(null, "", p ? `#${encodeURIComponent(p.slug)}` : location.pathname + location.search);
+    const day = visible.find((v) => v?.kind === "day");
+    const at = p?.slug ?? (day?.kind === "day" ? `day-${day.day}` : "");
+    history.replaceState(null, "", at ? `#${encodeURIComponent(at)}` : location.pathname + location.search);
   }, [current, pages]);
 
   useEffect(() => {
@@ -573,6 +591,7 @@ export default function Book({ data }: { data: BookData }) {
       else if (e.key === "ArrowLeft" || e.key === "PageUp") prev();
       else if (e.key === "Home") flipTo(0);
       else if (e.key === "Escape") setSearch(null);
+      else if (e.key === "t") goToday();
       else if (e.key === "b") setBmOpen(true);
       else if (e.key === "d") setTool((t) => (t ? null : "pen"));
       else if (e.key === "r") setReviseOpen(true);
@@ -583,12 +602,13 @@ export default function Book({ data }: { data: BookData }) {
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [next, prev, flipTo, lightbox, bmOpen, patternOpen, reviseOpen, settingsOpen, tool]);
+  }, [next, prev, flipTo, goToday, lightbox, bmOpen, patternOpen, reviseOpen, settingsOpen, tool]);
 
   const ctx: PageCtx = useMemo(
     () => ({
       data,
       goTo: goToPage,
+      today,
       openImages: (imgs, i, title) => setLightbox({ imgs, i, title, zoom: false }),
       user,
       revealed,
@@ -598,14 +618,14 @@ export default function Book({ data }: { data: BookData }) {
       penColor,
       onInk: (k) => (lastInk.current = k),
     }),
-    [data, goToPage, user, revealed, tool, penColor],
+    [data, goToPage, today, user, revealed, tool, penColor],
   );
 
   const results = useMemo(() => {
     if (search === null) return [];
     const q = search.trim().toLowerCase();
     return data.problems
-      .filter((p) => !q || [p.title, p.topic, ...p.tags, ...patternsOf(user, p.slug, p.patterns), String(p.number ?? "")].join(" ").toLowerCase().includes(q))
+      .filter((p) => !q || [p.title, p.topic, p.commit45 ? `day ${p.commit45.day}` : "", ...p.tags, ...patternsOf(user, p.slug, p.patterns), String(p.number ?? "")].join(" ").toLowerCase().includes(q))
       .slice(0, 30)
       .map((p) => ({ p, page: pages.findIndex((pg) => pg.kind === "problem" && pg.p.slug === p.slug) }));
   }, [search, data.problems, pages, user]);
@@ -688,6 +708,7 @@ export default function Book({ data }: { data: BookData }) {
                 <i />
               </div>
             )}
+            {open && !size?.narrow && <WeekTabs ctx={ctx} current={shown} />}
             <div className="slot slot-left">
               {leftIdx !== null && <Face key={leftIdx} idx={leftIdx} pg={pages[leftIdx]} ctx={ctx} live={!flight} onClick={(e) => onFaceClick(e, true)} />}
             </div>
@@ -703,6 +724,14 @@ export default function Book({ data }: { data: BookData }) {
       <canvas ref={canvasRef} className="flip-canvas" aria-hidden />
       {size && <CaptureHost store={store} pages={pages} ctx={ctx} W={W} H={H} />}
 
+      <nav className="toplinks" aria-label="my links">
+        {data.links.map((l) => (
+          <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+            {l.label} ↗
+          </a>
+        ))}
+      </nav>
+
       <nav className="toolbar">
         <button onClick={prev} disabled={current === 0} aria-label="previous page">
           ←
@@ -714,8 +743,19 @@ export default function Book({ data }: { data: BookData }) {
           →
         </button>
         <span className="tb-sep" />
-        <button onClick={() => goToPage(indexPage)}>contents</button>
-        <button onClick={() => setSearch((s) => (s === null ? "" : null))}>search</button>
+        <button onClick={() => goToPage(indexPage)} aria-label="contents">
+          <span className="tb-short">≡</span>
+          <span className="tb-text">contents</span>
+        </button>
+        {data.challenge && (
+          <button className="tb-day" onClick={goToday} title={`${today && dayNumber(data.challenge, today) === toDay ? "today's page" : "open this day"} (t)`}>
+            day {toDay}
+          </button>
+        )}
+        <button onClick={() => setSearch((s) => (s === null ? "" : null))} aria-label="search">
+          <span className="tb-short">⌕</span>
+          <span className="tb-text">search</span>
+        </button>
         <button className={`tb-bm ${marked ? "on" : ""}`} onClick={() => setBmOpen(true)} title="bookmarks (b)">
           <svg viewBox="0 0 12 16" aria-hidden>
             <path d="M1.5 1h9v14L6 11.2 1.5 15z" />

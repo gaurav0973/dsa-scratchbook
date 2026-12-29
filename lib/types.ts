@@ -51,6 +51,8 @@ export interface Problem {
 }
 
 export interface Challenge {
+  name: string;
+  hashtag: string;
   start: string;
   days: number;
   perDay: number;
@@ -63,6 +65,14 @@ export interface Topic {
   num: number;
 }
 
+/** seven challenge days; `label` is its dates */
+export interface Week {
+  num: number;
+  color: string;
+  label: string;
+  page: number;
+}
+
 export type PageDesc =
   | { kind: "cover" }
   | { kind: "insideCover" }
@@ -73,12 +83,14 @@ export type PageDesc =
   | { kind: "solution"; p: Problem; color: string } // right page
   | { kind: "stats"; part: 1 | 2 } // 1 = charts, 2 = revision board
   | { kind: "challenge"; part: 1 | 2 } // 1 = the days, 2 = points and dates
+  | { kind: "day"; side: "left" | "right"; day: number; week: Week; problems: Problem[]; line?: string }
   | { kind: "mistakes"; topic: Topic; problems: Problem[] }
   | { kind: "filler"; seed: string }
   | { kind: "backInner" }
   | { kind: "backCover" };
 
 export type IndexEntry =
+  | { type: "week"; label: string; page: number; color: string; num: number }
   | { type: "topic"; label: string; page: number; color: string; num: number }
   | { type: "problem"; label: string; page: number; difficulty?: Difficulty; seq: number };
 
@@ -87,8 +99,11 @@ export interface BookData {
   problems: Problem[];
   topics: Topic[];
   challenge?: Challenge;
+  weeks: Week[];
+  dayPages: number[]; // page of day 1, day 2 ...
   owner: string;
   title: string;
   startedOn: string;
   coverLine: string;
+  links: LinkItem[];
 }

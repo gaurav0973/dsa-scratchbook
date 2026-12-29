@@ -2,13 +2,16 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { BookData, Difficulty, PageDesc, Problem } from "@/lib/types";
 import { Scatter, Sticker, Tape, rng } from "./Stickers";
+import { dayDate, shortDate } from "@/lib/challenge";
 import { STAMPS, isDue, type UserState } from "@/lib/userState";
-import { ChallengePage } from "./Challenge";
+import { BackBlurb, ChallengePage, CoverBadge, CoverDays, DayPage } from "./Challenge";
 import { FoldCover, MistakesPage, PatternRow, RevisionCard, StampMark, StatsPage, type Tool } from "./Extras";
 
 export interface PageCtx {
   data: BookData;
   goTo: (page: number) => void;
+  /** "" until the browser tells us the date */
+  today: string;
   openImages: (imgs: string[], i: number, title: string) => void;
   user: UserState;
   /** solutions unfolded in this visit (hide-the-solution mode) */
@@ -90,7 +93,9 @@ const COVER_DOODLES = [
   { t: "log n", x: 60, y: 90, r: 6, s: 0.9 },
 ];
 
-function Cover({ data }: { data: BookData }) {
+function Cover({ ctx }: { ctx: PageCtx }) {
+  const data = ctx.data;
+  const c = data.challenge;
   const solved = data.problems.length;
   return (
     <div className="pg cover cover2">
@@ -111,18 +116,17 @@ function Cover({ data }: { data: BookData }) {
         <div className="cv-title">
           <Tape variant={0} style={{ top: "-0.7em", left: "-0.6em", transform: "rotate(-30deg)" }} />
           <Tape variant={3} style={{ top: "-0.6em", right: "-0.7em", transform: "rotate(28deg)" }} />
-          <div className="cv-vol mono">vol. 01 ✦ since {data.startedOn}</div>
+          <div className="cv-vol mono">{c ? `${c.name} ✦ ${c.start.slice(0, 4)}` : `vol. 01 ✦ since ${data.startedOn}`}</div>
           <h1>
-            <span className="cv-dsa">DSA</span>
-            <span className="cv-sb">scratchbook</span>
+            <span className={`cv-dsa ${c ? "cv-c45" : ""}`}>{c ? `commit ${c.days}` : "DSA"}</span>
+            <span className="cv-sb">{c ? "DSA scratchbook" : "scratchbook"}</span>
           </h1>
         </div>
 
         <div className="cv-polaroid">
-          <div className="cv-photo">
-            <CoverTree />
-          </div>
-          <div className="cv-cap hand">my little binary tree ♡</div>
+          <div className="cv-photo">{c ? <CoverDays ctx={ctx} /> : <CoverTree />}</div>
+          <div className="cv-cap hand">{c ? `${shortDate(c.start)} to ${shortDate(dayDate(c, c.days))} ♡` : "my little binary tree ♡"}</div>
+          <CoverBadge ctx={ctx} />
         </div>
 
         <div className="cv-name">
@@ -136,13 +140,13 @@ function Cover({ data }: { data: BookData }) {
           </div>
         </div>
         <div className="cv-foot mono">
-          {solved} problem{solved === 1 ? "" : "s"} inside · drag the corner →
+          {c ? `${data.problems.filter((p) => p.commit45).length} of ${c.days * c.perDay} solved` : `${solved} problem${solved === 1 ? "" : "s"} inside`} · drag the corner →
         </div>
       </div>
 
       <Sticker className="wiggle" name="heart" style={{ top: "3.5%", right: "8%", width: "2.6em", height: "2.6em", transform: "rotate(14deg)" }} />
       <Sticker className="wiggle" name="star" style={{ top: "47%", left: "15%", width: "2.6em", height: "2.6em", transform: "rotate(-14deg)" }} />
-      <Sticker className="wiggle" name="bunny" style={{ top: "54%", right: "8%", width: "3em", height: "3em", transform: "rotate(10deg)" }} />
+      <Sticker className="wiggle" name="bunny" style={{ top: "40%", right: "6%", width: "3em", height: "3em", transform: "rotate(10deg)" }} />
       <Sticker className="wiggle" name="sparkle" style={{ top: "30%", right: "11%", width: "1.7em", height: "1.7em" }} />
     </div>
   );
@@ -212,6 +216,7 @@ function InsideCover({ data }: { data: BookData }) {
         <b>how to read me:</b>
         <br />→ drag a page corner to turn it
         <br />→ or tap a page / use arrow keys
+        <br />→ press t for today&apos;s page
         <br />→ tap any photo to zoom in
         <br />→ press b to tuck in a bookmark
         <br />→ press d to doodle or stick notes
@@ -245,11 +250,11 @@ function IndexPage({ pg, ctx, n }: { pg: Extract<PageDesc, { kind: "index" }>; c
       )}
       <ul className="toc">
         {pg.entries.map((e, i) =>
-          e.type === "topic" ? (
+          e.type !== "problem" ? (
             <li key={i} className="toc-topic">
               <button data-noflip onClick={() => ctx.goTo(e.page)}>
                 <span className="chip" style={{ background: e.color }}>
-                  ch.{pad(e.num)}
+                  {e.type === "week" ? `week ${e.num}` : `ch.${pad(e.num)}`}
                 </span>
                 <span className="serif">{e.label}</span>
                 <span className="leader" />
@@ -276,7 +281,7 @@ function IndexPage({ pg, ctx, n }: { pg: Extract<PageDesc, { kind: "index" }>; c
       )}
       {pg.part === pg.parts && ctx.data.challenge && (
         <button className="toc-extra hand" data-noflip onClick={() => ctx.goTo(ctx.data.pages.findIndex((x) => x.kind === "challenge"))}>
-          ✦ commit 45 →
+          ✦ all 45 days →
         </button>
       )}
       <Scatter seed={`index${pg.part}`} count={1} slots={[{ bottom: "3%", right: "6%" }, { bottom: "4%", left: "40%" }]} />
@@ -687,7 +692,8 @@ function BackInner({ data, n }: { data: BookData; n: number }) {
   );
 }
 
-function BackCover({ data }: { data: BookData }) {
+function BackCover({ ctx }: { ctx: PageCtx }) {
+  const data = ctx.data;
   return (
     <div className="pg cover back-cover">
       <div className="cover-blobs">
@@ -695,10 +701,14 @@ function BackCover({ data }: { data: BookData }) {
         <i style={{ top: "65%", left: "-20%", width: "65%", background: "#ffd1e6" }} />
       </div>
       <div className="back-blurb">
-        <div className="serif" style={{ fontSize: "1.8em" }}>
-          <em>see you</em> in the next problem
-        </div>
-        <div className="barcode" />
+        {data.challenge ? (
+          <BackBlurb ctx={ctx} />
+        ) : (
+          <div className="serif" style={{ fontSize: "1.8em" }}>
+            <em>see you</em> in the next problem
+          </div>
+        )}
+        {!data.challenge && <div className="barcode" />}
         <div className="mono small">
           {data.title.toUpperCase()} · {data.owner.toUpperCase()}
         </div>
@@ -712,7 +722,7 @@ function BackCover({ data }: { data: BookData }) {
 export function PageView({ pg, n, ctx }: { pg: PageDesc; n: number; ctx: PageCtx }) {
   switch (pg.kind) {
     case "cover":
-      return <Cover data={ctx.data} />;
+      return <Cover ctx={ctx} />;
     case "insideCover":
       return <InsideCover data={ctx.data} />;
     case "index":
@@ -729,6 +739,8 @@ export function PageView({ pg, n, ctx }: { pg: PageDesc; n: number; ctx: PageCtx
       return <StatsPage pg={pg} ctx={ctx} n={n} />;
     case "challenge":
       return <ChallengePage pg={pg} ctx={ctx} n={n} />;
+    case "day":
+      return <DayPage pg={pg} ctx={ctx} n={n} />;
     case "mistakes":
       return <MistakesPage pg={pg} ctx={ctx} n={n} />;
     case "filler":
@@ -736,7 +748,7 @@ export function PageView({ pg, n, ctx }: { pg: PageDesc; n: number; ctx: PageCtx
     case "backInner":
       return <BackInner data={ctx.data} n={n} />;
     case "backCover":
-      return <BackCover data={ctx.data} />;
+      return <BackCover ctx={ctx} />;
   }
 }
 

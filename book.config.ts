@@ -4,10 +4,20 @@ export const bookConfig = {
   owner: "Maurya",
   title: "DSA Scratchbook",
   startedOn: "Dec 2026",
-  coverLine: "one problem a day keeps the rejection away",
+  coverLine: "four problems a day keep the rejection away",
+
+  // always at the top of the page
+  links: [
+    { label: "github", url: "https://github.com/gaurav0973/striver-45" },
+    { label: "x", url: "https://x.com/gauravkmaurya09" },
+    { label: "linkedin", url: "https://www.linkedin.com/in/gaurav-maurya0973" },
+    { label: "portfolio", url: "https://www.mauryai.in/" },
+  ],
 
   // The challenge spread, after the revision board. Remove this block to hide it.
   challenge: {
+    name: "takeUforward challenge",
+    hashtag: "#Commit45WithTUF",
     start: "2027-01-01",
     days: 45,
     perDay: 4,
