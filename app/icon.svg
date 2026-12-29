@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="k" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0d9b0"/>
+      <stop offset="1" stop-color="#d3b482"/>
+    </linearGradient>
+  </defs>
+  <!-- page edges, then the kraft cover -->
+  <rect x="13" y="7" width="48" height="54" rx="8" fill="#fffdf7" stroke="#3b2f2f" stroke-width="4"/>
+  <rect x="9" y="3" width="48" height="54" rx="8" fill="url(#k)" stroke="#3b2f2f" stroke-width="4"/>
+  <!-- spiral -->
+  <g stroke="#3b2f2f" stroke-width="5" stroke-linecap="round">
+    <path d="M4 15H15M4 30H15M4 45H15"/>
+  </g>
+  <!-- face -->
+  <circle cx="26" cy="27" r="4.2" fill="#3b2f2f"/>
+  <circle cx="46" cy="27" r="4.2" fill="#3b2f2f"/>
+  <path d="M29 36Q36 45 43 36" fill="none" stroke="#3b2f2f" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="22.5" cy="37" rx="4" ry="2.8" fill="#e0607e" opacity=".75"/>
+  <ellipse cx="49.5" cy="37" rx="4" ry="2.8" fill="#e0607e" opacity=".75"/>
+</svg>
